@@ -20,6 +20,10 @@ Account requests send authentication and billing information to Constance. Passw
 
 Uncertain older billing records are retained and are never replayed as new v2 charges. Connect the original account and contact support if an earlier operation needs recovery.
 
+## Release 3.6.77
+
+Improves desktop frontmatter editing and preserves note bodies and YAML values. [Release on GitHub](https://github.com/tutivsoft-com/tool-app-Obsidian-Tundra-Frontmatter-Wrangler/releases/tag/3.6.77).
+
 ## Version 3.6.75
 
 Preserve YAML values and protect frontmatter writes from concurrent edits.
