@@ -5,7 +5,7 @@ export type FrontmatterValue = Scalar | Scalar[] | Record<string, unknown>;
 export type Frontmatter = Record<string, FrontmatterValue>;
 
 interface SourceValue { value: FrontmatterValue; spelling: string | string[]; }
-export interface ParsedNote { sourceValues?: Map<string, SourceValue>; frontmatter: Frontmatter; body: string; hasFrontmatter: boolean; safe: boolean; error?: string; newline: string; }
+export interface ParsedNote { sourceValues?: Map<string, SourceValue>; frontmatter: Frontmatter; body: string; bodySeparator?: string; hasFrontmatter: boolean; safe: boolean; error?: string; newline: string; }
 export interface Operation { kind: "rename" | "remove" | "add-tags" | "remove-tags" | "replace-tag" | "normalize-tags" | "reorder" | "format" | "ai-frontmatter"; oldKey?: string; newKey?: string; tags?: string[]; fromTag?: string; toTag?: string; namespace?: string; rules?: string; order?: string[]; unknownPosition?: "before" | "after"; collision?: "keep" | "replace" | "merge" | "skip"; aiTier?: "bare-minimum" | "standard" | "advanced" | "huge"; aiFields?: string[]; aiConflict?: "keep" | "replace"; }
 export interface ChangePlan { path: string; status: "changed" | "unchanged" | "skipped" | "failed"; reason?: string; before: string; after?: string; conversion?: string; }
 
@@ -24,17 +24,17 @@ function readScalar(node: unknown): { value: Scalar; spelling: string } | undefi
 }
 
 export function parseFrontmatter(content: string): ParsedNote {
-  const newline = content.includes("\r\n") ? "\r\n" : "\n";
-  const normalized = content.replace(/\r\n/g, "\n");
-  if (normalized.startsWith("\uFEFF")) return { frontmatter: {}, body: content, hasFrontmatter: normalized.startsWith("\uFEFF---\n"), safe: false, error: "This note has an unsupported text format before its frontmatter.", newline };
-  if (!normalized.startsWith("---\n") && normalized !== "---") return { frontmatter: {}, body: content, hasFrontmatter: false, safe: true, newline };
-  const closingDelimiter = /\n---[ \t]*(?:\n|$)/g;
+  const newline = content.match(/\r?\n/)?.[0] ?? "\n";
+  if (content.startsWith("\uFEFF")) return { frontmatter: {}, body: content, hasFrontmatter: /^\uFEFF---\r?\n/.test(content), safe: false, error: "This note has an unsupported text format before its frontmatter.", newline };
+  const openingMatch = /^---(?:\r?\n|$)/.exec(content);
+  if (!openingMatch) return { frontmatter: {}, body: content, hasFrontmatter: false, safe: true, newline };
+  const closingDelimiter = /\r?\n---[ \t]*(\r?\n|$)/g;
   closingDelimiter.lastIndex = 3;
-  const closingMatch = closingDelimiter.exec(normalized);
+  const closingMatch = closingDelimiter.exec(content);
   if (!closingMatch) return { frontmatter: {}, body: content, hasFrontmatter: true, safe: false, error: "Frontmatter opening delimiter has no closing delimiter.", newline };
-  const header = normalized.slice(4, closingMatch.index);
-  const normalizedBody = normalized.slice(closingMatch.index + closingMatch[0].length);
-  const body = newline === "\r\n" ? normalizedBody.replace(/\n/g, "\r\n") : normalizedBody;
+  const header = content.slice(openingMatch[0].length, closingMatch.index).replace(/\r\n/g, "\n");
+  const bodySeparator = closingMatch[1];
+  const body = content.slice(closingDelimiter.lastIndex);
   const result: Frontmatter = {};
   const sourceValues = new Map<string, SourceValue>();
   const unsafe = (error: string): ParsedNote => ({ frontmatter: {}, body: content, hasFrontmatter: true, safe: false, error, newline });
@@ -69,7 +69,7 @@ export function parseFrontmatter(content: string): ParsedNote {
       sourceValues.set(key.value, field);
     }
   }
-  return { frontmatter: result, sourceValues, body, hasFrontmatter: true, safe: true, newline };
+  return { frontmatter: result, sourceValues, body, bodySeparator, hasFrontmatter: true, safe: true, newline };
 }
 
 function quote(value: string): string {
@@ -78,7 +78,7 @@ function quote(value: string): string {
   return /^[A-Za-z_][A-Za-z0-9_./-]*$/.test(value) && !/^(?:true|false|null|yes|no|on|off|y|n)$/i.test(value)
     ? value : JSON.stringify(value);
 }
-export function stringifyFrontmatter(frontmatter: Frontmatter, body: string, newline = "\n", sourceValues?: Map<string, SourceValue>): string {
+export function stringifyFrontmatter(frontmatter: Frontmatter, body: string, newline = "\n", sourceValues?: Map<string, SourceValue>, bodySeparator = body ? newline : ""): string {
   const lines: string[] = ["---"];
   for (const [key, value] of Object.entries(frontmatter)) {
     const field = sourceValues?.get(key);
@@ -96,9 +96,11 @@ export function stringifyFrontmatter(frontmatter: Frontmatter, body: string, new
     }
   }
   lines.push("---");
-  const normalizedBody = body.replace(/\r\n/g, "\n");
-  const output = lines.join("\n") + (normalizedBody ? "\n" + normalizedBody : "");
-  return newline === "\r\n" ? output.replace(/\n/g, "\r\n") : output;
+  return lines.join(newline) + bodySeparator + body;
+}
+
+function renderFrontmatter(note: ParsedNote, frontmatter = note.frontmatter): string {
+  return stringifyFrontmatter(frontmatter, note.body, note.newline, note.sourceValues, note.bodySeparator);
 }
 
 export function normalizeTags(value: FrontmatterValue | undefined): { tags: string[]; malformed: boolean } {
@@ -112,15 +114,32 @@ const unique = (values: string[]) => [...new Set(values.map(v => v.trim()).filte
 export function applyOperation(note: ParsedNote, operation: Operation): { note: ParsedNote; changed: boolean; reason?: string; conversion?: string } {
   if (!note.safe) return { note, changed: false, reason: note.error ?? "Unsupported frontmatter" };
   const fm = structuredClone(note.frontmatter) as Frontmatter;
+  let sourceValues = note.sourceValues;
   let conversion: string | undefined;
   if (operation.kind === "rename" && operation.oldKey && operation.newKey && Object.prototype.hasOwnProperty.call(fm, operation.oldKey)) {
-    if (operation.oldKey === operation.newKey) return { note, changed: false };
-    if (Object.prototype.hasOwnProperty.call(fm, operation.newKey)) {
+    const { oldKey, newKey } = operation;
+    if (oldKey === newKey) return { note, changed: false };
+    if (!Object.prototype.hasOwnProperty.call(fm, newKey) || operation.collision === "replace") {
+      Object.defineProperty(fm, newKey, { value: fm[oldKey], writable: true, enumerable: true, configurable: true });
+      delete fm[oldKey];
+      const original = sourceValues?.get(oldKey);
+      if (original) {
+        sourceValues = new Map(sourceValues);
+        sourceValues.delete(oldKey);
+        sourceValues.set(newKey, original);
+      }
+    } else {
       if (operation.collision === "skip") return { note, changed: false, reason: "Collision skipped" };
-      if (operation.collision === "keep") delete fm[operation.oldKey];
-      else if (operation.collision === "replace") { fm[operation.newKey] = fm[operation.oldKey]; delete fm[operation.oldKey]; }
-      else { const a = fm[operation.newKey]; const b = fm[operation.oldKey]; fm[operation.newKey] = Array.isArray(a) || Array.isArray(b) ? unique([...(Array.isArray(a) ? a : [a]), ...(Array.isArray(b) ? b : [b])].map(String)) : `${String(a)}; ${String(b)}`; delete fm[operation.oldKey]; conversion = "Merged values were converted to a combined value."; }
-    } else { fm[operation.newKey] = fm[operation.oldKey]; delete fm[operation.oldKey]; }
+      if (operation.collision !== "keep") {
+        const existing = fm[newKey];
+        const incoming = fm[oldKey];
+        fm[newKey] = Array.isArray(existing) || Array.isArray(incoming)
+          ? unique([...(Array.isArray(existing) ? existing : [existing]), ...(Array.isArray(incoming) ? incoming : [incoming])].map(String))
+          : `${String(existing)}; ${String(incoming)}`;
+        conversion = "Merged values were converted to a combined value.";
+      }
+      delete fm[oldKey];
+    }
   } else if (operation.kind === "remove" && operation.oldKey) {
     if (!Object.prototype.hasOwnProperty.call(fm, operation.oldKey)) return { note, changed: false, reason: "Property not present" };
     delete fm[operation.oldKey];
@@ -157,7 +176,7 @@ export function applyOperation(note: ParsedNote, operation: Operation): { note: 
   } else if (operation.kind === "reorder" && operation.order?.length) {
     const preferred: Frontmatter = {}; for (const key of operation.order) if (key in fm) preferred[key] = fm[key]; const unknown: Frontmatter = {}; for (const [key, value] of Object.entries(fm)) if (!(key in preferred)) unknown[key] = value; const ordered: Frontmatter = operation.unknownPosition === "before" ? { ...unknown, ...preferred } : { ...preferred, ...unknown }; Object.keys(fm).forEach(key => delete fm[key]); Object.assign(fm, ordered);
   }
-  return { note: { ...note, frontmatter: fm }, changed: JSON.stringify(fm) !== JSON.stringify(note.frontmatter), conversion };
+  return { note: { ...note, frontmatter: fm, sourceValues }, changed: JSON.stringify(fm) !== JSON.stringify(note.frontmatter), conversion };
 }
 
 export function planOperation(notes: Array<{ path: string; content: string }>, operation: Operation, aiUpdates: Record<string, Frontmatter> = {}, aiErrors: Record<string, string> = {}): ChangePlan[] {
@@ -166,7 +185,7 @@ export function planOperation(notes: Array<{ path: string; content: string }>, o
     if (operation.kind === "format") {
       if (!parsed.safe) return { path, status: "skipped", reason: parsed.error ?? "Unsupported frontmatter", before: content };
       if (!parsed.hasFrontmatter) return { path, status: "skipped", reason: "No frontmatter", before: content };
-      const after = stringifyFrontmatter(parsed.frontmatter, parsed.body, parsed.newline, parsed.sourceValues);
+      const after = renderFrontmatter(parsed);
       return after === content ? { path, status: "unchanged", before: content } : { path, status: "changed", before: content, after };
     }
     if (operation.kind === "ai-frontmatter") {
@@ -180,13 +199,13 @@ export function planOperation(notes: Array<{ path: string; content: string }>, o
         frontmatter[key] = value;
       }
       if (JSON.stringify(frontmatter) === JSON.stringify(parsed.frontmatter)) return { path, status: "unchanged", before: content };
-      const after = stringifyFrontmatter(frontmatter, parsed.body, parsed.newline, parsed.sourceValues);
+      const after = renderFrontmatter(parsed, frontmatter);
       return after === content
         ? { path, status: "unchanged", before: content }
         : { path, status: "changed", before: content, after };
     }
     if (!parsed.hasFrontmatter && operation.kind !== "add-tags") return { path, status: "skipped", reason: "No frontmatter", before: content };
     const result = applyOperation(parsed, operation);
-    return { path, status: result.changed ? "changed" : result.reason ? "skipped" : "unchanged", reason: result.reason, conversion: result.conversion, before: content, after: result.changed ? stringifyFrontmatter(result.note.frontmatter, result.note.body, result.note.newline, parsed.sourceValues) : undefined };
+    return { path, status: result.changed ? "changed" : result.reason ? "skipped" : "unchanged", reason: result.reason, conversion: result.conversion, before: content, after: result.changed ? renderFrontmatter(result.note) : undefined };
   });
 }

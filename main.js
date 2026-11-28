@@ -542,7 +542,7 @@ async function send(host, path, body) {
   return response;
 }
 function prepareAccountCheckout(host) {
-  var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h, _i;
+  var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i;
   const purchase = host.state.pendingAccountCheckout;
   if (!purchase) return;
   const previous = preparations.get(host.state);
@@ -639,7 +639,7 @@ function prepareAccountCheckout(host) {
     refreshMessage();
   }, 1e3);
   (_e2 = (_d2 = preparation.displayTimer).unref) == null ? void 0 : _e2.call(_d2);
-  (_f2 = panel == null ? void 0 : panel.scrollIntoView) == null ? void 0 : _f2.call(panel, { block: "nearest" });
+  (_f = panel == null ? void 0 : panel.scrollIntoView) == null ? void 0 : _f.call(panel, { block: "nearest" });
   const completedMessage = () => {
     const result = host.state.lastAccountCheckoutResult;
     if ((result == null ? void 0 : result.key) === preparation.key && result.email === owner(host)) {
@@ -978,7 +978,7 @@ async function linkAuthenticatedInstallation(adapter, token) {
   }
 }
 async function authenticate(mode, email, password, appId) {
-  var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h;
+  var _a2, _b2, _c2, _d2, _e2, _f, _g, _h;
   const action = mode === "connect" ? "login" : mode;
   const response = await (0, import_obsidian7.requestUrl)({
     url: `${CONSTANCE_API}/auth/${action}`,
@@ -989,7 +989,7 @@ async function authenticate(mode, email, password, appId) {
   });
   if (response.status < 200 || response.status >= 300) {
     const error = new ConstanceAccountError(errorDetail(response, "Could not connect your account. Try again."), response.status);
-    error.code = ((_b2 = (_a2 = response.json) == null ? void 0 : _a2.error) == null ? void 0 : _b2.code) || ((_d2 = (_c2 = response.json) == null ? void 0 : _c2.detail) == null ? void 0 : _d2.code) || ((_g = (_f2 = (_e2 = response.json) == null ? void 0 : _e2.data) == null ? void 0 : _f2.detail) == null ? void 0 : _g.code);
+    error.code = ((_b2 = (_a2 = response.json) == null ? void 0 : _a2.error) == null ? void 0 : _b2.code) || ((_d2 = (_c2 = response.json) == null ? void 0 : _c2.detail) == null ? void 0 : _d2.code) || ((_g = (_f = (_e2 = response.json) == null ? void 0 : _e2.data) == null ? void 0 : _f.detail) == null ? void 0 : _g.code);
     if (mode === "connect" && error.code === "invalid_credentials") return authenticate("register", email, password, appId);
     throw error;
   }
@@ -1096,19 +1096,19 @@ async function completeBillingSignIn(adapter, email, session) {
   }
 }
 async function verifyBillingAccount(adapter, verificationToken) {
-  var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h, _i, _j;
+  var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j;
   const diagnosticEnd6 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "constance-account.verifyBillingAccount")) != null ? _c2 : (() => {
   });
   try {
     const token = verificationToken.trim();
     if (!token) throw new Error("Enter the verification code from your email.");
-    const response = await ((_f2 = (_e2 = (_d2 = diagnostics) == null ? void 0 : _d2.request) == null ? void 0 : _e2.call(_d2, "network.constance-account.verifyBillingAccount", import_obsidian7.requestUrl, {
+    const response = await ((_f = (_e2 = (_d2 = diagnostics) == null ? void 0 : _d2.request) == null ? void 0 : _e2.call(_d2, "network.constance-account.verifyBillingAccount", import_obsidian7.requestUrl, {
       url: `${CONSTANCE_API}/auth/verify`,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),
       throw: false
-    })) != null ? _f2 : (0, import_obsidian7.requestUrl)({
+    })) != null ? _f : (0, import_obsidian7.requestUrl)({
       url: `${CONSTANCE_API}/auth/verify`,
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1148,13 +1148,13 @@ async function refreshBillingSession(state, persist = async () => {
     if (pendingRefresh) return await pendingRefresh;
     const originalToken = state.billingRefreshToken;
     const refreshInFlight = (async () => {
-      var _a3, _b3, _c3, _d3, _e3, _f2, _g, _h, _i, _j, _k, _l, _m, _n;
+      var _a3, _b3, _c3, _d3, _e3, _f, _g, _h, _i, _j, _k, _l, _m, _n;
       const diagnosticEnd8 = (_c3 = (_b3 = (_a3 = diagnostics) == null ? void 0 : _a3.start) == null ? void 0 : _b3.call(_a3, "constance-account.background.8317")) != null ? _c3 : (() => {
       });
       try {
         let response;
         try {
-          response = await ((_f2 = (_e3 = (_d3 = diagnostics) == null ? void 0 : _d3.request) == null ? void 0 : _e3.call(_d3, "network.constance-account.refreshBillingSession", import_obsidian7.requestUrl, { url: `${CONSTANCE_API}/auth/refresh`, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: originalToken }), throw: false })) != null ? _f2 : (0, import_obsidian7.requestUrl)({ url: `${CONSTANCE_API}/auth/refresh`, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: originalToken }), throw: false }));
+          response = await ((_f = (_e3 = (_d3 = diagnostics) == null ? void 0 : _d3.request) == null ? void 0 : _e3.call(_d3, "network.constance-account.refreshBillingSession", import_obsidian7.requestUrl, { url: `${CONSTANCE_API}/auth/refresh`, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: originalToken }), throw: false })) != null ? _f : (0, import_obsidian7.requestUrl)({ url: `${CONSTANCE_API}/auth/refresh`, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: originalToken }), throw: false }));
         } catch (caughtError2) {
           diagnostics.failure("constance-account.caught_3", caughtError2);
           return false;
@@ -1230,7 +1230,7 @@ async function requestAuthenticatedBilling(state, persist, options = void 0) {
   }
 }
 async function createAuthenticatedCheckout(adapter, planCode, idempotencyKey) {
-  var _a2, _b2, _c2, _d2, _e2, _f2, _g;
+  var _a2, _b2, _c2, _d2, _e2, _f, _g;
   const diagnosticEnd10 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "constance-account.createAuthenticatedCheckout")) != null ? _c2 : (() => {
   });
   try {
@@ -1254,14 +1254,14 @@ async function createAuthenticatedCheckout(adapter, planCode, idempotencyKey) {
     const checkoutUrl = typeof (data == null ? void 0 : data.checkout_url) === "string" ? data.checkout_url : "";
     return (data == null ? void 0 : data.app_id) === adapter.appId && ((_e2 = data == null ? void 0 : data.offer) == null ? void 0 : _e2.code) === planCode && (data == null ? void 0 : data.checkout_id) ? { kind: "ok", checkoutUrl, checkoutId: (data == null ? void 0 : data.checkout_id) ? String(data.checkout_id) : void 0 } : { kind: "fallback" };
   } catch (diagnosticError10) {
-    (_g = (_f2 = diagnostics) == null ? void 0 : _f2.failure) == null ? void 0 : _g.call(_f2, "constance-account.createAuthenticatedCheckout", diagnosticError10);
+    (_g = (_f = diagnostics) == null ? void 0 : _f.failure) == null ? void 0 : _g.call(_f, "constance-account.createAuthenticatedCheckout", diagnosticError10);
     throw diagnosticError10;
   } finally {
     diagnosticEnd10();
   }
 }
 async function pollAuthenticatedCheckout(adapter, checkoutId) {
-  var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h, _i, _j, _k;
+  var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j, _k;
   const diagnosticEnd11 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "constance-account.pollAuthenticatedCheckout")) != null ? _c2 : (() => {
   });
   try {
@@ -1271,7 +1271,7 @@ async function pollAuthenticatedCheckout(adapter, checkoutId) {
       method: "GET",
       throw: false
     });
-    return await (response.status >= 200 && response.status < 300 && ((_e2 = (_d2 = response.json) == null ? void 0 : _d2.data) == null ? void 0 : _e2.app_id) === adapter.appId && ((_g = (_f2 = response.json) == null ? void 0 : _f2.data) == null ? void 0 : _g.checkout_id) === checkoutId && ((_i = (_h = response.json) == null ? void 0 : _h.data) == null ? void 0 : _i.fulfillment_status) === "fulfilled");
+    return await (response.status >= 200 && response.status < 300 && ((_e2 = (_d2 = response.json) == null ? void 0 : _d2.data) == null ? void 0 : _e2.app_id) === adapter.appId && ((_g = (_f = response.json) == null ? void 0 : _f.data) == null ? void 0 : _g.checkout_id) === checkoutId && ((_i = (_h = response.json) == null ? void 0 : _h.data) == null ? void 0 : _i.fulfillment_status) === "fulfilled");
   } catch (diagnosticError11) {
     (_k = (_j = diagnostics) == null ? void 0 : _j.failure) == null ? void 0 : _k.call(_j, "constance-account.pollAuthenticatedCheckout", diagnosticError11);
     throw diagnosticError11;
@@ -1362,7 +1362,7 @@ function addBillingAccountSettings(containerEl, adapter) {
     }
     button.setButtonText("Connect").setDisabled(adapter.state.billingAccountLinked).onClick(async () => {
       return diagnostics.guard("constance-account.control_6", async () => {
-        var _a2, _b2, _c2, _d2, _e2, _f2, _g;
+        var _a2, _b2, _c2, _d2, _e2, _f, _g;
         const diagnosticEnd17 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "control.connect.onClick")) != null ? _c2 : (() => {
         });
         try {
@@ -1383,7 +1383,7 @@ function addBillingAccountSettings(containerEl, adapter) {
             button.setDisabled(adapter.state.billingAccountLinked || pendingConnections.has(adapter.state));
           }
         } catch (diagnosticError17) {
-          (_g = (_f2 = diagnostics) == null ? void 0 : _f2.failure) == null ? void 0 : _g.call(_f2, "control.connect.onClick", diagnosticError17);
+          (_g = (_f = diagnostics) == null ? void 0 : _f.failure) == null ? void 0 : _g.call(_f, "control.connect.onClick", diagnosticError17);
           throw diagnosticError17;
         } finally {
           diagnosticEnd17();
@@ -1397,7 +1397,7 @@ function addBillingAccountSettings(containerEl, adapter) {
     }
     button.setButtonText("Sign out").setDisabled(!adapter.state.billingAccessToken).onClick(async () => {
       return diagnostics.guard("constance-account.control_8", async () => {
-        var _a2, _b2, _c2, _d2, _e2, _f2;
+        var _a2, _b2, _c2, _d2, _e2, _f;
         const diagnosticEnd18 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "control.account.onClick")) != null ? _c2 : (() => {
         });
         try {
@@ -1415,7 +1415,7 @@ function addBillingAccountSettings(containerEl, adapter) {
           new import_obsidian7.Notice("Signed out.");
           (_d2 = adapter.refresh) == null ? void 0 : _d2.call(adapter);
         } catch (diagnosticError18) {
-          (_f2 = (_e2 = diagnostics) == null ? void 0 : _e2.failure) == null ? void 0 : _f2.call(_e2, "control.account.onClick", diagnosticError18);
+          (_f = (_e2 = diagnostics) == null ? void 0 : _e2.failure) == null ? void 0 : _f.call(_e2, "control.account.onClick", diagnosticError18);
           throw diagnosticError18;
         } finally {
           diagnosticEnd18();
@@ -1786,11 +1786,11 @@ async function decrypt(envelope) {
   }
 }
 async function fetchManifest(url) {
-  var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h;
+  var _a2, _b2, _c2, _d2, _e2, _f, _g, _h;
   const diagnosticEnd2 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "remote-key.fetchManifest")) != null ? _c2 : (() => {
   });
   try {
-    const response = await ((_f2 = (_e2 = (_d2 = diagnostics) == null ? void 0 : _d2.request) == null ? void 0 : _e2.call(_d2, "network.remote-key.fetchManifest", import_obsidian4.requestUrl, { url, method: "GET", throw: false })) != null ? _f2 : (0, import_obsidian4.requestUrl)({ url, method: "GET", throw: false }));
+    const response = await ((_f = (_e2 = (_d2 = diagnostics) == null ? void 0 : _d2.request) == null ? void 0 : _e2.call(_d2, "network.remote-key.fetchManifest", import_obsidian4.requestUrl, { url, method: "GET", throw: false })) != null ? _f : (0, import_obsidian4.requestUrl)({ url, method: "GET", throw: false }));
     if (response.status < 200 || response.status >= 300) throw new Error(`The AI connection is unavailable. Check your connection and try again.`);
     const manifest = response.json;
     if (!manifest || !Array.isArray(manifest.r)) throw new Error("The AI connection could not be initialized. Update the plugin or contact support.");
@@ -1803,7 +1803,7 @@ async function fetchManifest(url) {
   }
 }
 async function decryptManifest(manifest) {
-  var _a2, _b2, _c2, _d2, _e2, _f2;
+  var _a2, _b2, _c2, _d2, _e2, _f;
   const diagnosticEnd3 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "remote-key.decryptManifest")) != null ? _c2 : (() => {
   });
   try {
@@ -1819,7 +1819,7 @@ async function decryptManifest(manifest) {
     }
     throw new Error("The AI connection could not be initialized. Update the plugin or contact support.");
   } catch (diagnosticError3) {
-    (_f2 = (_e2 = diagnostics) == null ? void 0 : _e2.failure) == null ? void 0 : _f2.call(_e2, "remote-key.decryptManifest", diagnosticError3);
+    (_f = (_e2 = diagnostics) == null ? void 0 : _e2.failure) == null ? void 0 : _f.call(_e2, "remote-key.decryptManifest", diagnosticError3);
     throw diagnosticError3;
   } finally {
     diagnosticEnd3();
@@ -8178,24 +8178,24 @@ function readScalar(node) {
   return { value, spelling };
 }
 function parseFrontmatter(content) {
-  var _a2;
-  const newline = content.includes("\r\n") ? "\r\n" : "\n";
-  const normalized = content.replace(/\r\n/g, "\n");
-  if (normalized.startsWith("\uFEFF")) return { frontmatter: {}, body: content, hasFrontmatter: normalized.startsWith("\uFEFF---\n"), safe: false, error: "This note has an unsupported text format before its frontmatter.", newline };
-  if (!normalized.startsWith("---\n") && normalized !== "---") return { frontmatter: {}, body: content, hasFrontmatter: false, safe: true, newline };
-  const closingDelimiter = /\n---[ \t]*(?:\n|$)/g;
+  var _a2, _b2, _c2;
+  const newline = (_b2 = (_a2 = content.match(/\r?\n/)) == null ? void 0 : _a2[0]) != null ? _b2 : "\n";
+  if (content.startsWith("\uFEFF")) return { frontmatter: {}, body: content, hasFrontmatter: /^\uFEFF---\r?\n/.test(content), safe: false, error: "This note has an unsupported text format before its frontmatter.", newline };
+  const openingMatch = /^---(?:\r?\n|$)/.exec(content);
+  if (!openingMatch) return { frontmatter: {}, body: content, hasFrontmatter: false, safe: true, newline };
+  const closingDelimiter = /\r?\n---[ \t]*(\r?\n|$)/g;
   closingDelimiter.lastIndex = 3;
-  const closingMatch = closingDelimiter.exec(normalized);
+  const closingMatch = closingDelimiter.exec(content);
   if (!closingMatch) return { frontmatter: {}, body: content, hasFrontmatter: true, safe: false, error: "Frontmatter opening delimiter has no closing delimiter.", newline };
-  const header = normalized.slice(4, closingMatch.index);
-  const normalizedBody = normalized.slice(closingMatch.index + closingMatch[0].length);
-  const body = newline === "\r\n" ? normalizedBody.replace(/\n/g, "\r\n") : normalizedBody;
+  const header = content.slice(openingMatch[0].length, closingMatch.index).replace(/\r\n/g, "\n");
+  const bodySeparator = closingMatch[1];
+  const body = content.slice(closingDelimiter.lastIndex);
   const result = {};
   const sourceValues = /* @__PURE__ */ new Map();
   const unsafe = (error) => ({ frontmatter: {}, body: content, hasFrontmatter: true, safe: false, error, newline });
   if (header.split("\n").some((line) => line.trimStart().startsWith("#"))) return unsafe("Frontmatter with comments cannot be updated.");
   const doc = parseDocument(header, { stringKeys: true });
-  if (doc.errors.length || doc.warnings.length) return unsafe("Cannot safely parse frontmatter: " + ((_a2 = doc.errors[0]) != null ? _a2 : doc.warnings[0]).message);
+  if (doc.errors.length || doc.warnings.length) return unsafe("Cannot safely parse frontmatter: " + ((_c2 = doc.errors[0]) != null ? _c2 : doc.warnings[0]).message);
   const map2 = doc.contents;
   if (map2 !== null && header.trim()) {
     if (!isMap(map2) || map2.tag || map2.anchor || map2.comment || map2.commentBefore || doc.comment || doc.commentBefore || doc.directives.docStart || doc.directives.docEnd) return unsafe("Unsupported YAML structure or comment.");
@@ -8224,12 +8224,12 @@ function parseFrontmatter(content) {
       sourceValues.set(key.value, field);
     }
   }
-  return { frontmatter: result, sourceValues, body, hasFrontmatter: true, safe: true, newline };
+  return { frontmatter: result, sourceValues, body, bodySeparator, hasFrontmatter: true, safe: true, newline };
 }
 function quote(value) {
   return /^[A-Za-z_][A-Za-z0-9_./-]*$/.test(value) && !/^(?:true|false|null|yes|no|on|off|y|n)$/i.test(value) ? value : JSON.stringify(value);
 }
-function stringifyFrontmatter(frontmatter, body, newline = "\n", sourceValues) {
+function stringifyFrontmatter(frontmatter, body, newline = "\n", sourceValues, bodySeparator = body ? newline : "") {
   const lines = ["---"];
   for (const [key, value] of Object.entries(frontmatter)) {
     const field = sourceValues == null ? void 0 : sourceValues.get(key);
@@ -8247,9 +8247,10 @@ function stringifyFrontmatter(frontmatter, body, newline = "\n", sourceValues) {
     }
   }
   lines.push("---");
-  const normalizedBody = body.replace(/\r\n/g, "\n");
-  const output = lines.join("\n") + (normalizedBody ? "\n" + normalizedBody : "");
-  return newline === "\r\n" ? output.replace(/\n/g, "\r\n") : output;
+  return lines.join(newline) + bodySeparator + body;
+}
+function renderFrontmatter(note, frontmatter = note.frontmatter) {
+  return stringifyFrontmatter(frontmatter, note.body, note.newline, note.sourceValues, note.bodySeparator);
 }
 function normalizeTags(value) {
   if (value === void 0) return { tags: [], malformed: false };
@@ -8259,28 +8260,32 @@ function normalizeTags(value) {
 }
 var unique = (values) => [...new Set(values.map((v) => v.trim()).filter(Boolean))];
 function applyOperation(note, operation) {
-  var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h, _i;
+  var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i;
   if (!note.safe) return { note, changed: false, reason: (_a2 = note.error) != null ? _a2 : "Unsupported frontmatter" };
   const fm = structuredClone(note.frontmatter);
+  let sourceValues = note.sourceValues;
   let conversion;
   if (operation.kind === "rename" && operation.oldKey && operation.newKey && Object.prototype.hasOwnProperty.call(fm, operation.oldKey)) {
-    if (operation.oldKey === operation.newKey) return { note, changed: false };
-    if (Object.prototype.hasOwnProperty.call(fm, operation.newKey)) {
-      if (operation.collision === "skip") return { note, changed: false, reason: "Collision skipped" };
-      if (operation.collision === "keep") delete fm[operation.oldKey];
-      else if (operation.collision === "replace") {
-        fm[operation.newKey] = fm[operation.oldKey];
-        delete fm[operation.oldKey];
-      } else {
-        const a = fm[operation.newKey];
-        const b = fm[operation.oldKey];
-        fm[operation.newKey] = Array.isArray(a) || Array.isArray(b) ? unique([...Array.isArray(a) ? a : [a], ...Array.isArray(b) ? b : [b]].map(String)) : `${String(a)}; ${String(b)}`;
-        delete fm[operation.oldKey];
-        conversion = "Merged values were converted to a combined value.";
+    const { oldKey, newKey } = operation;
+    if (oldKey === newKey) return { note, changed: false };
+    if (!Object.prototype.hasOwnProperty.call(fm, newKey) || operation.collision === "replace") {
+      Object.defineProperty(fm, newKey, { value: fm[oldKey], writable: true, enumerable: true, configurable: true });
+      delete fm[oldKey];
+      const original = sourceValues == null ? void 0 : sourceValues.get(oldKey);
+      if (original) {
+        sourceValues = new Map(sourceValues);
+        sourceValues.delete(oldKey);
+        sourceValues.set(newKey, original);
       }
     } else {
-      fm[operation.newKey] = fm[operation.oldKey];
-      delete fm[operation.oldKey];
+      if (operation.collision === "skip") return { note, changed: false, reason: "Collision skipped" };
+      if (operation.collision !== "keep") {
+        const existing = fm[newKey];
+        const incoming = fm[oldKey];
+        fm[newKey] = Array.isArray(existing) || Array.isArray(incoming) ? unique([...Array.isArray(existing) ? existing : [existing], ...Array.isArray(incoming) ? incoming : [incoming]].map(String)) : `${String(existing)}; ${String(incoming)}`;
+        conversion = "Merged values were converted to a combined value.";
+      }
+      delete fm[oldKey];
     }
   } else if (operation.kind === "remove" && operation.oldKey) {
     if (!Object.prototype.hasOwnProperty.call(fm, operation.oldKey)) return { note, changed: false, reason: "Property not present" };
@@ -8293,7 +8298,7 @@ function applyOperation(note, operation) {
     if (current.malformed) return { note, changed: false, reason: "Malformed tags value" };
     fm.tags = unique([...current.tags, ...tags]);
   } else if (operation.kind === "remove-tags" || operation.kind === "replace-tag" || operation.kind === "normalize-tags") {
-    if (operation.kind === "replace-tag" && (!((_f2 = operation.fromTag) == null ? void 0 : _f2.trim()) || !((_g = operation.toTag) == null ? void 0 : _g.trim()))) {
+    if (operation.kind === "replace-tag" && (!((_f = operation.fromTag) == null ? void 0 : _f.trim()) || !((_g = operation.toTag) == null ? void 0 : _g.trim()))) {
       return { note, changed: false, reason: "Enter both the original tag and its replacement." };
     }
     if (fm.tags === void 0) return { note, changed: false };
@@ -8332,7 +8337,7 @@ function applyOperation(note, operation) {
     Object.keys(fm).forEach((key) => delete fm[key]);
     Object.assign(fm, ordered);
   }
-  return { note: { ...note, frontmatter: fm }, changed: JSON.stringify(fm) !== JSON.stringify(note.frontmatter), conversion };
+  return { note: { ...note, frontmatter: fm, sourceValues }, changed: JSON.stringify(fm) !== JSON.stringify(note.frontmatter), conversion };
 }
 function planOperation(notes, operation, aiUpdates = {}, aiErrors = {}) {
   return notes.map(({ path, content }) => {
@@ -8341,7 +8346,7 @@ function planOperation(notes, operation, aiUpdates = {}, aiErrors = {}) {
     if (operation.kind === "format") {
       if (!parsed.safe) return { path, status: "skipped", reason: (_a2 = parsed.error) != null ? _a2 : "Unsupported frontmatter", before: content };
       if (!parsed.hasFrontmatter) return { path, status: "skipped", reason: "No frontmatter", before: content };
-      const after = stringifyFrontmatter(parsed.frontmatter, parsed.body, parsed.newline, parsed.sourceValues);
+      const after = renderFrontmatter(parsed);
       return after === content ? { path, status: "unchanged", before: content } : { path, status: "changed", before: content, after };
     }
     if (operation.kind === "ai-frontmatter") {
@@ -8355,12 +8360,12 @@ function planOperation(notes, operation, aiUpdates = {}, aiErrors = {}) {
         frontmatter[key] = value;
       }
       if (JSON.stringify(frontmatter) === JSON.stringify(parsed.frontmatter)) return { path, status: "unchanged", before: content };
-      const after = stringifyFrontmatter(frontmatter, parsed.body, parsed.newline, parsed.sourceValues);
+      const after = renderFrontmatter(parsed, frontmatter);
       return after === content ? { path, status: "unchanged", before: content } : { path, status: "changed", before: content, after };
     }
     if (!parsed.hasFrontmatter && operation.kind !== "add-tags") return { path, status: "skipped", reason: "No frontmatter", before: content };
     const result = applyOperation(parsed, operation);
-    return { path, status: result.changed ? "changed" : result.reason ? "skipped" : "unchanged", reason: result.reason, conversion: result.conversion, before: content, after: result.changed ? stringifyFrontmatter(result.note.frontmatter, result.note.body, result.note.newline, parsed.sourceValues) : void 0 };
+    return { path, status: result.changed ? "changed" : result.reason ? "skipped" : "unchanged", reason: result.reason, conversion: result.conversion, before: content, after: result.changed ? renderFrontmatter(result.note) : void 0 };
   });
 }
 
@@ -8629,7 +8634,7 @@ async function consumeUsage(plugin, eventId) {
   }
 }
 async function retryPendingCreditSpends(plugin) {
-  var _a2, _b2, _c2, _d2, _e2, _f2;
+  var _a2, _b2, _c2, _d2, _e2, _f;
   const diagnosticEnd3 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "billing.retryPendingCreditSpends")) != null ? _c2 : (() => {
   });
   try {
@@ -8653,7 +8658,7 @@ async function retryPendingCreditSpends(plugin) {
       await plugin.saveSettings();
     }
   } catch (diagnosticError3) {
-    (_f2 = (_e2 = diagnostics) == null ? void 0 : _e2.failure) == null ? void 0 : _f2.call(_e2, "billing.retryPendingCreditSpends", diagnosticError3);
+    (_f = (_e2 = diagnostics) == null ? void 0 : _e2.failure) == null ? void 0 : _f.call(_e2, "billing.retryPendingCreditSpends", diagnosticError3);
     throw diagnosticError3;
   } finally {
     diagnosticEnd3();
@@ -8676,7 +8681,7 @@ function resumePendingCheckout(plugin) {
   resumePendingPriceCheckout(plugin);
 }
 async function reserveUse(plugin) {
-  var _a2, _b2, _c2, _d2, _e2, _f2, _g;
+  var _a2, _b2, _c2, _d2, _e2, _f, _g;
   const diagnosticEnd7 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "billing.reserveUse")) != null ? _c2 : (() => {
   });
   try {
@@ -8707,7 +8712,7 @@ async function reserveUse(plugin) {
     return {
       source: current.freeUsesRemaining > 0 ? "free" : "purchased",
       commit: async () => {
-        var _a3, _b3, _c3, _d3, _e3, _f3, _g2;
+        var _a3, _b3, _c3, _d3, _e3, _f2, _g2;
         const diagnosticEnd8 = (_c3 = (_b3 = (_a3 = diagnostics) == null ? void 0 : _a3.start) == null ? void 0 : _b3.call(_a3, "billing.background.12434")) != null ? _c3 : (() => {
         });
         try {
@@ -8727,7 +8732,7 @@ async function reserveUse(plugin) {
           settled = true;
           return result.kind === "ok" ? { kind: "committed" } : { kind: "insufficient" };
         } catch (diagnosticError8) {
-          (_g2 = (_f3 = diagnostics) == null ? void 0 : _f3.failure) == null ? void 0 : _g2.call(_f3, "billing.background.12434", diagnosticError8);
+          (_g2 = (_f2 = diagnostics) == null ? void 0 : _f2.failure) == null ? void 0 : _g2.call(_f2, "billing.background.12434", diagnosticError8);
           throw diagnosticError8;
         } finally {
           diagnosticEnd8();
@@ -8748,7 +8753,7 @@ async function reserveUse(plugin) {
       }
     };
   } catch (diagnosticError7) {
-    (_g = (_f2 = diagnostics) == null ? void 0 : _f2.failure) == null ? void 0 : _g.call(_f2, "billing.reserveUse", diagnosticError7);
+    (_g = (_f = diagnostics) == null ? void 0 : _f.failure) == null ? void 0 : _g.call(_f, "billing.reserveUse", diagnosticError7);
     throw diagnosticError7;
   } finally {
     diagnosticEnd7();
@@ -9015,14 +9020,17 @@ var PluginSupport = class {
     var _a2;
     return ((_a2 = this.plugin.settings) == null ? void 0 : _a2.autoShowOperationWindows) === true;
   }
+  addVersionFooter(containerEl) {
+    var _a2;
+    (_a2 = containerEl.querySelector(".app-version-footer")) == null ? void 0 : _a2.remove();
+    const footer = containerEl.createDiv({ cls: "app-version-footer", text: "Version " + this.plugin.manifest.version });
+    footer.style.cssText = "font-size:0.8em;opacity:0.65;text-align:center;margin-top:12px";
+  }
   addHelpSetting(containerEl) {
     queueMicrotask(() => {
-      var _a2;
       try {
         if (!containerEl.isConnected) return;
-        (_a2 = containerEl.querySelector(".app-version-footer")) == null ? void 0 : _a2.remove();
-        const footer = containerEl.createDiv({ cls: "app-version-footer", text: "Version " + this.plugin.manifest.version });
-        footer.style.cssText = "font-size:0.8em;opacity:0.65;text-align:center;margin-top:12px";
+        this.addVersionFooter(containerEl);
       } catch (e) {
       }
     });
@@ -9503,7 +9511,7 @@ var TundraPlugin = class extends import_obsidian13.Plugin {
     this.settings = { ...DEFAULT_SETTINGS };
   }
   async onload() {
-    var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h, _i, _j;
+    var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j;
     initializeMatomo(this);
     let diagnosticStartupEnd = () => {
     };
@@ -9513,7 +9521,7 @@ var TundraPlugin = class extends import_obsidian13.Plugin {
       this.support = new PluginSupport(this, { name: "Tundra AI Frontmatter Wrangler", summary: "Run configured frontmatter changes directly, with optional review and rollback.", quickStart: ["Set a default operation and its values in plugin settings.", "Choose Apply configured operation for the current note or folder.", "Enable review in Settings to preview and confirm changes before applying a batch."], commands: ["Apply configured operation to current note", "Apply configured operation to current folder", "Open frontmatter wrangler", "Open documentation", "Copy diagnostic log"], troubleshooting: ["Use Copy diagnostic log before reporting a problem.", "Reopen the wrangler if a note changes while the operation is running."] });
       this.support.start();
       this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-      diagnosticStartupEnd = (_f2 = (_e2 = (_d2 = diagnostics) == null ? void 0 : _d2.start) == null ? void 0 : _e2.call(_d2, "startup.initialize")) != null ? _f2 : (() => {
+      diagnosticStartupEnd = (_f = (_e2 = (_d2 = diagnostics) == null ? void 0 : _d2.start) == null ? void 0 : _e2.call(_d2, "startup.initialize")) != null ? _f : (() => {
       });
       this.settings.billing = ensureBillingState(this.settings.billing);
       delete this.settings.aiApiKey;
@@ -9656,13 +9664,13 @@ var TundraSettingTab = class extends import_obsidian13.PluginSettingTab {
     return diagnostics.guard("main.display_13", () => {
       var _a2;
       const diagnosticAction10 = () => {
-        var _a3, _b2, _c2, _d2, _e2, _f2, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B, _C, _D, _E, _F, _G, _H, _I, _J, _K, _L, _M, _N, _O, _P, _Q, _R, _S, _T, _U, _V, _W, _X, _Y, _Z, __, _$, _aa, _ba, _ca, _da, _ea, _fa, _ga, _ha, _ia, _ja, _ka, _la, _ma, _na, _oa, _pa, _qa, _ra, _sa, _ta, _ua, _va, _wa, _xa, _ya, _za, _Aa, _Ba, _Ca, _Da, _Ea, _Fa, _Ga, _Ha, _Ia, _Ja, _Ka, _La, _Ma, _Na, _Oa, _Pa, _Qa, _Ra, _Sa, _Ta, _Ua;
+        var _a3, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B, _C, _D, _E, _F, _G, _H, _I, _J, _K, _L, _M, _N, _O, _P, _Q, _R, _S, _T, _U, _V, _W, _X, _Y, _Z, __, _$, _aa, _ba, _ca, _da, _ea, _fa, _ga, _ha, _ia, _ja, _ka, _la, _ma, _na, _oa, _pa, _qa, _ra, _sa, _ta, _ua, _va, _wa, _xa, _ya, _za, _Aa, _Ba, _Ca, _Da, _Ea, _Fa, _Ga, _Ha, _Ia, _Ja, _Ka, _La, _Ma, _Na, _Oa, _Pa, _Qa, _Ra, _Sa, _Ta, _Ua;
         const { containerEl } = this;
         const diagnosticStage11 = (_c2 = (_b2 = (_a3 = diagnostics) == null ? void 0 : _a3.start) == null ? void 0 : _b2.call(_a3, "settings.render.clear")) != null ? _c2 : (() => {
         });
         containerEl.empty();
         diagnosticStage11();
-        const diagnosticStage12 = (_f2 = (_e2 = (_d2 = diagnostics) == null ? void 0 : _d2.start) == null ? void 0 : _e2.call(_d2, "settings.render.help")) != null ? _f2 : (() => {
+        const diagnosticStage12 = (_f = (_e2 = (_d2 = diagnostics) == null ? void 0 : _d2.start) == null ? void 0 : _e2.call(_d2, "settings.render.help")) != null ? _f : (() => {
         });
         this.plugin.support.addHelpSetting(containerEl);
         diagnosticStage12();
@@ -10062,7 +10070,7 @@ var TundraSettingTab = class extends import_obsidian13.PluginSettingTab {
     }
   }
 };
-var _a, _b, _c, _d, _e, _f;
+var _a, _b, _c, _d, _e;
 var WranglerModal = class extends import_obsidian13.Modal {
   constructor(app, plugin, target, autoRun = false) {
     var _a2, _b2, _c2;
@@ -10083,7 +10091,11 @@ var WranglerModal = class extends import_obsidian13.Modal {
     this.opened = false;
     this.queueEnqueued = false;
     this.queueRunning = false;
-    this.operation = { ...this.plugin.settings.defaultOperation, tags: [...(_d = this.plugin.settings.defaultOperation.tags) != null ? _d : []], order: [...(_e = this.plugin.settings.defaultOperation.order) != null ? _e : []], aiFields: [...(_f = this.plugin.settings.defaultOperation.aiFields) != null ? _f : []] };
+    this.operation = this.plugin.settings.defaultOperation.kind === "ai-frontmatter" ? defaultOperation("ai-frontmatter", this.plugin.settings) : {
+      ...this.plugin.settings.defaultOperation,
+      tags: [...(_d = this.plugin.settings.defaultOperation.tags) != null ? _d : []],
+      order: [...(_e = this.plugin.settings.defaultOperation.order) != null ? _e : []]
+    };
     this.modalEl.addClass("tundra-modal");
     if (target == null ? void 0 : target.file) {
       this.selectedFile = target.file;
@@ -10146,6 +10158,7 @@ var WranglerModal = class extends import_obsidian13.Modal {
       else if (this.step === 1) this.renderPreview(body);
       else if (this.step === 2) this.renderApply(body);
       else this.renderReview(body);
+      this.plugin.support.addVersionFooter(c);
     };
     return ((_a2 = diagnostics) == null ? void 0 : _a2.run) ? diagnostics.run("main.render", diagnosticAction67) : diagnosticAction67();
   }
@@ -10199,8 +10212,7 @@ var WranglerModal = class extends import_obsidian13.Modal {
         return diagnostics.guard("main.control_43", () => {
           var _a4;
           const diagnosticAction72 = () => {
-            const kind = value;
-            this.operation = kind === "ai-frontmatter" ? { kind, aiTier: this.plugin.settings.aiTier, aiFields: [...AI_FIELD_TIERS[this.plugin.settings.aiTier]], aiConflict: this.plugin.settings.aiConflict } : kind === "rename" ? { kind, oldKey: "", newKey: "", collision: "skip" } : kind === "remove" ? { kind, oldKey: "" } : kind === "add-tags" || kind === "remove-tags" ? { kind, tags: [] } : kind === "replace-tag" ? { kind, fromTag: "", toTag: "" } : kind === "normalize-tags" ? { kind, rules: "lowercase, spaces to hyphens, slash separators" } : kind === "reorder" ? { kind, order: [], unknownPosition: "after" } : { kind };
+            this.operation = defaultOperation(value, this.plugin.settings);
             this.render();
           };
           return ((_a4 = diagnostics) == null ? void 0 : _a4.run) ? diagnostics.run("control.24322.onChange", diagnosticAction72) : diagnosticAction72();
@@ -10257,7 +10269,7 @@ var WranglerModal = class extends import_obsidian13.Modal {
   renderOperationFields(parent) {
     var _a2;
     const diagnosticAction78 = () => {
-      var _a3, _b2, _c2, _d2, _e2, _f2, _g, _h, _i;
+      var _a3, _b2, _c2, _d2, _e2, _f, _g, _h, _i;
       if (["rename", "remove"].includes(this.operation.kind)) {
         this.textSetting(parent, "Property key", "oldKey", (_a3 = this.operation.oldKey) != null ? _a3 : "");
         if (this.operation.kind === "rename") {
@@ -10277,7 +10289,7 @@ var WranglerModal = class extends import_obsidian13.Modal {
       else if (this.operation.kind === "replace-tag") {
         this.textSetting(parent, "From tag", "fromTag", (_d2 = this.operation.fromTag) != null ? _d2 : "");
         this.textSetting(parent, "To tag", "toTag", (_e2 = this.operation.toTag) != null ? _e2 : "");
-        this.textSetting(parent, "Optional namespace", "namespace", (_f2 = this.operation.namespace) != null ? _f2 : "");
+        this.textSetting(parent, "Optional namespace", "namespace", (_f = this.operation.namespace) != null ? _f : "");
       } else if (this.operation.kind === "normalize-tags") {
         this.textSetting(parent, "Exact rules", "rules", (_g = this.operation.rules) != null ? _g : "lowercase, spaces to hyphens, slash separators");
         this.textSetting(parent, "Optional namespace", "namespace", (_h = this.operation.namespace) != null ? _h : "");
@@ -10344,40 +10356,37 @@ var WranglerModal = class extends import_obsidian13.Modal {
     new FolderPicker(this.app).open();
   }
   async selectFiles() {
-    var _a2, _b2, _c2, _d2, _e2, _f2;
+    var _a2, _b2, _c2, _d2, _e2, _f;
     const diagnosticEnd82 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "main.selectFiles")) != null ? _c2 : (() => {
     });
     try {
-      if (this.targetScope === "selection") return await this.files;
-      if (this.targetScope === "note") {
-        if (!this.selectedFile) return [];
-        return [this.selectedFile];
-      }
+      const candidates = this.targetScope === "selection" ? this.files : this.targetScope === "note" ? this.selectedFile ? [this.selectedFile] : [] : this.app.vault.getMarkdownFiles();
       const matches = [];
       const folderPrefix = `${this.folder.replace(/\\/g, "/").replace(/\/$/, "")}/`;
-      for (const file of this.app.vault.getMarkdownFiles()) {
+      for (const file of candidates) {
         if (this.targetScope === "folder") {
           if (!this.folder) continue;
           const path = file.path.replace(/\\/g, "/");
           if (!path.startsWith(folderPrefix)) continue;
           if (!this.recursive && path.slice(0, -file.name.length - 1) !== this.folder) continue;
         }
-        const content = await this.app.vault.cachedRead(file);
-        const parsed = parseFrontmatter(content);
-        if (this.query && !file.path.toLowerCase().includes(this.query.toLowerCase()) && !content.toLowerCase().includes(this.query.toLowerCase())) continue;
-        if (this.filterKey && String((_d2 = parsed.frontmatter[this.filterKey]) != null ? _d2 : "") !== this.filterValue) continue;
+        if (this.query || this.filterKey) {
+          const content = await this.app.vault.cachedRead(file);
+          if (this.query && !file.path.toLowerCase().includes(this.query.toLowerCase()) && !content.toLowerCase().includes(this.query.toLowerCase())) continue;
+          if (this.filterKey && String((_d2 = parseFrontmatter(content).frontmatter[this.filterKey]) != null ? _d2 : "") !== this.filterValue) continue;
+        }
         matches.push(file);
       }
       return await matches;
     } catch (diagnosticError82) {
-      (_f2 = (_e2 = diagnostics) == null ? void 0 : _e2.failure) == null ? void 0 : _f2.call(_e2, "main.selectFiles", diagnosticError82);
+      (_f = (_e2 = diagnostics) == null ? void 0 : _e2.failure) == null ? void 0 : _f.call(_e2, "main.selectFiles", diagnosticError82);
       throw diagnosticError82;
     } finally {
       diagnosticEnd82();
     }
   }
   async preparePreview() {
-    var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h;
+    var _a2, _b2, _c2, _d2, _e2, _f, _g, _h;
     const diagnosticEnd83 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "main.preparePreview")) != null ? _c2 : (() => {
     });
     try {
@@ -10413,7 +10422,7 @@ var WranglerModal = class extends import_obsidian13.Modal {
       }
       this.plugin.support.info("operation.plan.started", { operation: this.operation.kind, scope: this.targetScope, reviewEnabled: this.plugin.settings.reviewBeforeApply });
       if (this.operation.kind === "ai-frontmatter") {
-        const fields = (_f2 = this.operation.aiFields) != null ? _f2 : [...AI_FIELD_TIERS[this.plugin.settings.aiTier]];
+        const fields = (_f = this.operation.aiFields) != null ? _f : [...AI_FIELD_TIERS[this.plugin.settings.aiTier]];
         if (!fields.length || fields.some((key) => !/^[A-Za-z_][A-Za-z0-9_-]*$/.test(key) || ["__proto__", "constructor", "prototype"].includes(key))) {
           this.plugin.support.warn("operation.rejected", { operation: this.operation.kind, outcome: "invalid_fields" });
           new import_obsidian13.Notice("The configured AI property list is invalid.", 5e3);
@@ -10468,7 +10477,7 @@ var WranglerModal = class extends import_obsidian13.Modal {
     }
   }
   async buildPlan() {
-    var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h;
+    var _a2, _b2, _c2, _d2, _e2, _f, _g, _h;
     const diagnosticEnd85 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "main.buildPlan")) != null ? _c2 : (() => {
     });
     try {
@@ -10493,7 +10502,7 @@ var WranglerModal = class extends import_obsidian13.Modal {
         (_e2 = this.queueReporter) == null ? void 0 : _e2.call(this, { label: `Sending ${note.path}`, submittedText: parsed.body.slice(0, MAX_AI_NOTE_CHARS), current: aiRequestIndex, total: notes.length });
         this.plugin.support.info("ai.request.started", { fieldCount, noteChars: parsed.body.length });
         try {
-          updates[note.path] = await requestAiFrontmatter(parsed.body, parsed.frontmatter, (_f2 = this.operation.aiFields) != null ? _f2 : [...AI_FIELD_TIERS[this.plugin.settings.aiTier]], this.plugin.settings);
+          updates[note.path] = await requestAiFrontmatter(parsed.body, parsed.frontmatter, (_f = this.operation.aiFields) != null ? _f : [...AI_FIELD_TIERS[this.plugin.settings.aiTier]], this.plugin.settings);
           this.plugin.support.info("ai.request.completed", { outcome: "success" });
         } catch (error) {
           diagnostics.failure("main.caught_54", error);
@@ -10585,6 +10594,7 @@ var WranglerModal = class extends import_obsidian13.Modal {
         });
         try {
           const batch = await this.applyPlans((completed, total, path) => {
+            if (completed === 1) cancel.setDisabled(false);
             progress.value = completed;
             status.setText(`${completed}/${total}: ${path}`);
           }, () => this.cancelled);
@@ -10604,7 +10614,10 @@ var WranglerModal = class extends import_obsidian13.Modal {
       cancel.onClick(() => {
         return diagnostics.guard("main.control_59", () => {
           var _a3;
-          const diagnosticAction92 = () => this.cancelled = true;
+          const diagnosticAction92 = () => {
+            this.cancelled = true;
+            cancel.setDisabled(true);
+          };
           return ((_a3 = diagnostics) == null ? void 0 : _a3.run) ? diagnostics.run("control.39567.onClick", diagnosticAction92) : diagnosticAction92();
         });
       });
@@ -10738,13 +10751,13 @@ var WranglerModal = class extends import_obsidian13.Modal {
   }
 };
 async function requestAiFrontmatter(body, existing, fields, settings) {
-  var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h, _i, _j, _k, _l;
+  var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j, _k, _l;
   const diagnosticEnd98 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "main.requestAiFrontmatter")) != null ? _c2 : (() => {
   });
   try {
     const model = "~openai/gpt-luna-latest";
     const input = { existingProperties: existing, noteBody: body.slice(0, MAX_AI_NOTE_CHARS), requestedProperties: fields };
-    const response = await ((_f2 = (_e2 = (_d2 = diagnostics) == null ? void 0 : _d2.request) == null ? void 0 : _e2.call(_d2, "network.main.requestAiFrontmatter", import_obsidian13.requestUrl, {
+    const response = await ((_f = (_e2 = (_d2 = diagnostics) == null ? void 0 : _d2.request) == null ? void 0 : _e2.call(_d2, "network.main.requestAiFrontmatter", import_obsidian13.requestUrl, {
       url: "https://openrouter.ai/api/v1/chat/completions",
       method: "POST",
       headers: { Authorization: `Bearer ${await resolveOpenRouterKey()}`, "Content-Type": "application/json" },
@@ -10758,7 +10771,7 @@ async function requestAiFrontmatter(body, existing, fields, settings) {
         ]
       }),
       throw: false
-    })) != null ? _f2 : (0, import_obsidian13.requestUrl)({
+    })) != null ? _f : (0, import_obsidian13.requestUrl)({
       url: "https://openrouter.ai/api/v1/chat/completions",
       method: "POST",
       headers: { Authorization: `Bearer ${await resolveOpenRouterKey()}`, "Content-Type": "application/json" },
@@ -10807,7 +10820,7 @@ async function replaceIfCurrent(app, file, expected, replacement) {
   }
 }
 async function rollback(app, plugin) {
-  var _a2, _b2, _c2, _d2, _e2, _f2;
+  var _a2, _b2, _c2, _d2, _e2, _f;
   const diagnosticEnd99 = (_c2 = (_b2 = (_a2 = diagnostics) == null ? void 0 : _a2.start) == null ? void 0 : _b2.call(_a2, "main.rollback")) != null ? _c2 : (() => {
   });
   try {
@@ -10838,7 +10851,7 @@ async function rollback(app, plugin) {
     plugin.support.info("rollback.completed", { total: batch.files.length, restored, skipped });
     new import_obsidian13.Notice(`Restored ${restored} of ${batch.files.length} notes${skipped ? `; ${skipped} skipped because they changed or disappeared` : ""}.`);
   } catch (diagnosticError99) {
-    (_f2 = (_e2 = diagnostics) == null ? void 0 : _e2.failure) == null ? void 0 : _f2.call(_e2, "main.rollback", diagnosticError99);
+    (_f = (_e2 = diagnostics) == null ? void 0 : _e2.failure) == null ? void 0 : _f.call(_e2, "main.rollback", diagnosticError99);
     throw diagnosticError99;
   } finally {
     diagnosticEnd99();

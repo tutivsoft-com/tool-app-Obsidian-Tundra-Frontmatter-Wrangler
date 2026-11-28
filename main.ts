@@ -437,7 +437,13 @@ class WranglerModal extends Modal {
   private queueEnqueued = false;
   private queueRunning = false;
   private queueReporter?: QueueReporter;
-  private operation: Operation = { ...this.plugin.settings.defaultOperation, tags: [...(this.plugin.settings.defaultOperation.tags ?? [])], order: [...(this.plugin.settings.defaultOperation.order ?? [])], aiFields: [...(this.plugin.settings.defaultOperation.aiFields ?? [])] };
+  private operation: Operation = this.plugin.settings.defaultOperation.kind === "ai-frontmatter"
+    ? defaultOperation("ai-frontmatter", this.plugin.settings)
+    : {
+      ...this.plugin.settings.defaultOperation,
+      tags: [...(this.plugin.settings.defaultOperation.tags ?? [])],
+      order: [...(this.plugin.settings.defaultOperation.order ?? [])],
+    };
 
   constructor(app: App, private plugin: TundraPlugin, target?: { file?: TFile; folder?: TFolder; files?: TFile[] }, private autoRun = false) {
     super(app);
@@ -483,6 +489,7 @@ const diagnosticAction67 = () => {
     else if (this.step === 1) this.renderPreview(body);
     else if (this.step === 2) this.renderApply(body);
     else this.renderReview(body);
+    this.plugin.support.addVersionFooter(c);
 
 }; return diagnostics?.run ? diagnostics.run("main.render", diagnosticAction67) : diagnosticAction67();
 }
@@ -531,16 +538,7 @@ return diagnostics.guard("main.control_42", () => { const diagnosticAction71 = (
 return diagnostics.guard("main.control_43", () => {
 const diagnosticAction72 = () => {
 
-      const kind = value as Operation["kind"];
-      this.operation = kind === "ai-frontmatter"
-        ? { kind, aiTier: this.plugin.settings.aiTier, aiFields: [...AI_FIELD_TIERS[this.plugin.settings.aiTier]], aiConflict: this.plugin.settings.aiConflict }
-        : kind === "rename" ? { kind, oldKey: "", newKey: "", collision: "skip" }
-          : kind === "remove" ? { kind, oldKey: "" }
-            : kind === "add-tags" || kind === "remove-tags" ? { kind, tags: [] }
-              : kind === "replace-tag" ? { kind, fromTag: "", toTag: "" }
-                : kind === "normalize-tags" ? { kind, rules: "lowercase, spaces to hyphens, slash separators" }
-                  : kind === "reorder" ? { kind, order: [], unknownPosition: "after" }
-                    : { kind };
+      this.operation = defaultOperation(value as Operation["kind"], this.plugin.settings);
       this.render();
 
 }; return diagnostics?.run ? diagnostics.run("control.24322.onChange", diagnosticAction72) : diagnosticAction72();
@@ -653,24 +651,23 @@ const diagnosticAction81 = () => {
 const diagnosticEnd82 = diagnostics?.start?.("main.selectFiles") ?? (() => {});
 try {
 
-    if (this.targetScope === "selection") return await (this.files);
-    if (this.targetScope === "note") {
-      if (!this.selectedFile) return [];
-      return [this.selectedFile];
-    }
+    const candidates = this.targetScope === "selection" ? this.files
+      : this.targetScope === "note" ? (this.selectedFile ? [this.selectedFile] : [])
+      : this.app.vault.getMarkdownFiles();
     const matches: TFile[] = [];
     const folderPrefix = `${this.folder.replace(/\\/g, "/").replace(/\/$/, "")}/`;
-    for (const file of this.app.vault.getMarkdownFiles()) {
+    for (const file of candidates) {
       if (this.targetScope === "folder") {
         if (!this.folder) continue;
         const path = file.path.replace(/\\/g, "/");
         if (!path.startsWith(folderPrefix)) continue;
         if (!this.recursive && path.slice(0, -file.name.length - 1) !== this.folder) continue;
       }
-      const content = await this.app.vault.cachedRead(file);
-      const parsed = parseFrontmatter(content);
-      if (this.query && !file.path.toLowerCase().includes(this.query.toLowerCase()) && !content.toLowerCase().includes(this.query.toLowerCase())) continue;
-      if (this.filterKey && String(parsed.frontmatter[this.filterKey] ?? "") !== this.filterValue) continue;
+      if (this.query || this.filterKey) {
+        const content = await this.app.vault.cachedRead(file);
+        if (this.query && !file.path.toLowerCase().includes(this.query.toLowerCase()) && !content.toLowerCase().includes(this.query.toLowerCase())) continue;
+        if (this.filterKey && String(parseFrontmatter(content).frontmatter[this.filterKey] ?? "") !== this.filterValue) continue;
+      }
       matches.push(file);
     }
     return await (matches);
@@ -846,6 +843,7 @@ const diagnosticEnd91 = diagnostics?.start?.("main.background.39229") ?? (() => 
 try {
 
       const batch = await this.applyPlans((completed, total, path) => {
+        if (completed === 1) cancel.setDisabled(false);
         progress.value = completed;
         status.setText(`${completed}/${total}: ${path}`);
       }, () => this.cancelled);
@@ -856,7 +854,7 @@ try {
 } catch (diagnosticError91) { diagnostics?.failure?.("main.background.39229", diagnosticError91); throw diagnosticError91; } finally { diagnosticEnd91(); }
 })()));
     cancel.onClick(() => {
-return diagnostics.guard("main.control_59", () => { const diagnosticAction92 = () => (this.cancelled = true); return diagnostics?.run ? diagnostics.run("control.39567.onClick", diagnosticAction92) : diagnosticAction92();
+return diagnostics.guard("main.control_59", () => { const diagnosticAction92 = () => { this.cancelled = true; cancel.setDisabled(true); }; return diagnostics?.run ? diagnostics.run("control.39567.onClick", diagnosticAction92) : diagnosticAction92();
 });
 });
 
