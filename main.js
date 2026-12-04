@@ -181,19 +181,25 @@ function isError(value) {
 }
 function report(stage, error) {
   try {
+    const identity = error !== null && (typeof error === "object" || typeof error === "function") ? error : void 0;
+    const reported = stage === "runtime.unhandled_rejection" ? unhandledErrors : reportedErrors;
+    if (identity && reported.has(identity)) return;
     const failure = isError(error) ? error : new Error(String(error));
     if (!isError(error)) Object.defineProperty(failure, "cause", { value: error, configurable: true });
     if (sink) sink.error(stage + ".failed", failure);
     else console.error("[Plugin diagnostics] " + stage + ".failed", failure);
+    if (identity) reported.add(identity);
   } catch (e) {
   }
 }
-var sink, enabled, span, repetitions, noop, diagnostics;
+var sink, enabled, span, reportedErrors, unhandledErrors, repetitions, noop, diagnostics;
 var init_diagnostics = __esm({
   "diagnostics.ts"() {
     "use strict";
     enabled = () => false;
     span = 0;
+    reportedErrors = /* @__PURE__ */ new WeakSet();
+    unhandledErrors = /* @__PURE__ */ new WeakSet();
     repetitions = /* @__PURE__ */ new Map();
     noop = () => {
     };
@@ -202,6 +208,8 @@ var init_diagnostics = __esm({
         sink = target;
         enabled = isEnabled;
         repetitions.clear();
+        reportedErrors = /* @__PURE__ */ new WeakSet();
+        unhandledErrors = /* @__PURE__ */ new WeakSet();
       },
       detach(target) {
         if (sink === target) {
@@ -9759,7 +9767,7 @@ var TundraSettingTab = class extends import_obsidian13.PluginSettingTab {
         diagnosticStage21();
         const diagnosticStage22 = (_L = (_K = (_J = diagnostics) == null ? void 0 : _J.start) == null ? void 0 : _K.call(_J, "settings.render.stage_6")) != null ? _L : (() => {
         });
-        void diagnostics.guard("main.background_17", () => syncBalance(this.plugin).then(showCredits).catch((rejectedError1) => {
+        if (billing.billingAccountLinked) void diagnostics.guard("main.background_17", () => syncBalance(this.plugin).then(showCredits).catch((rejectedError1) => {
           diagnostics.failure("main.rejected_2", rejectedError1);
         }));
         diagnosticStage22();
@@ -9771,6 +9779,10 @@ var TundraSettingTab = class extends import_obsidian13.PluginSettingTab {
             const diagnosticEnd48 = (_c3 = (_b3 = (_a4 = diagnostics) == null ? void 0 : _a4.start) == null ? void 0 : _b3.call(_a4, "control.sync_balance.onClick")) != null ? _c3 : (() => {
             });
             try {
+              if (!billing.billingAccountLinked) {
+                new import_obsidian13.Notice("Tundra: sign in or create an account in plugin settings before refreshing balance.", 5e3);
+                return;
+              }
               button.setDisabled(true);
               button.setButtonText("Refreshing\u2026");
               try {

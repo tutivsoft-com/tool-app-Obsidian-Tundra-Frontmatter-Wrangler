@@ -236,7 +236,7 @@ this.plugin.refreshBillingCredits = showCredits;
 diagnosticStage21();
 
     const diagnosticStage22 = diagnostics?.start?.("settings.render.stage_6") ?? (() => {});
-void diagnostics.guard("main.background_17", () => (syncBalance(this.plugin).then(showCredits).catch((rejectedError1) => {
+if (billing.billingAccountLinked) void diagnostics.guard("main.background_17", () => (syncBalance(this.plugin).then(showCredits).catch((rejectedError1) => {
 diagnostics.failure("main.rejected_2", rejectedError1);})));
 diagnosticStage22();
 
@@ -245,6 +245,7 @@ creditsSetting.addButton(button => button.setButtonText("Refresh balance").onCli
 return diagnostics.guard("main.control_18", async () => {
 const diagnosticEnd48 = diagnostics?.start?.("control.sync_balance.onClick") ?? (() => {});
 try {
+ if (!billing.billingAccountLinked) { new Notice("Tundra: sign in or create an account in plugin settings before refreshing balance.", 5000); return; }
  button.setDisabled(true); button.setButtonText("Refreshing…"); try { const result = await syncBalance(this.plugin); new Notice(result.kind === "ok" ? `Tundra: balance refreshed. ${this.plugin.settings.billing.freeUsesRemaining} free + ${result.balance} purchased credits.` : "Tundra: balance could not be refreshed. Check your connection and account, then retry.", result.kind === "ok" ? 3000 : 5000); this.display(); } catch (caughtError19) {
 diagnostics.failure("main.caught_20", caughtError19); new Notice("Tundra: balance refresh failed. Check your connection and retry."); } finally { button.setDisabled(false); button.setButtonText("Refresh balance"); }
 } catch (diagnosticError48) { diagnostics?.failure?.("control.sync_balance.onClick", diagnosticError48); throw diagnosticError48; } finally { diagnosticEnd48(); }

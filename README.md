@@ -2,6 +2,10 @@
 
 Apply the existing frontmatter and tag operations to selected notes.
 
+## Preparing version 3.6.83
+
+Improves signed-out balance handling and preserves useful error details without repeated reports. Local build and tests passed. Community publication is pending.
+
 ## Use
 
 Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Use the existing plugin commands for the selected note, text or files. Existing preferences and local recovery records are retained.
@@ -20,7 +24,7 @@ Account requests send authentication and billing information to Constance. Passw
 
 Uncertain older billing records are retained and are never replayed as new v2 charges. Connect the original account and contact support if an earlier operation needs recovery.
 
-## Release 3.6.77
+## Earlier release 3.6.77
 
 Improves desktop frontmatter editing and preserves note bodies and YAML values. [Release on GitHub](https://github.com/tutivsoft-com/tool-app-Obsidian-Tundra-Frontmatter-Wrangler/releases/tag/3.6.77).
 
