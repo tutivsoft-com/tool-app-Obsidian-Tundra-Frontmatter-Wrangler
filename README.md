@@ -2,9 +2,9 @@
 
 Apply the existing frontmatter and tag operations to selected notes.
 
-## Preparing version 3.6.83
+## Release 3.6.83
 
-Improves signed-out balance handling and preserves useful error details without repeated reports. Local build and tests passed. Community publication is pending.
+Improves signed-out balance handling and preserves useful error details without repeated reports. Local build and tests passed. [Published on GitHub](https://github.com/tutivsoft-com/tool-app-Obsidian-Tundra-Frontmatter-Wrangler/releases/tag/3.6.83) and confirmed in Obsidian Community on 4 December 2026.
 
 ## Use
 
