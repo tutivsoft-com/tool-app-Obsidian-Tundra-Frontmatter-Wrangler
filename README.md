@@ -8,7 +8,9 @@ Improves signed-out balance handling and preserves useful error details without 
 
 ## Use
 
-Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Use the existing plugin commands for the selected note, text or files. Existing preferences and local recovery records are retained.
+Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Use **Open frontmatter wrangler** for a note, folder or the entire vault. For several notes, select them in File Explorer and use the Tundra context menu. Operations update note properties and tags, even when only part of the note text is selected.
+
+Connect your account before applying changes. Turn on **Review before applying** to see a preview first. With review off, configured operations can write immediately. To undo the latest batch, use **Rollback** in settings. Notes edited since the batch are skipped.
 
 ## Account and billing
 
@@ -36,4 +38,6 @@ Requires Obsidian 1.5.0 or later. [GitHub releases](https://github.com/tutivsoft
 
 ## Support
 
-Use the plugin's Help or Open documentation command and the support links in its manifest. For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.
+Choose **Open Help** in plugin settings or run **Open documentation**. For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.
+
+In 3.6.83, **Check payment** can say it checked the purchase when the service returned no usable status. Keep the original purchase and retry the check before buying again. See the [offline checks and screenshots](docs/acceptance/2026-12-17-public/TEST_REGISTER.md).
